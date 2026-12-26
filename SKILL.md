@@ -110,7 +110,9 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 
 - Guide the user only through the unready items. One step per message; confirm completion before the next.
 - For things a command can do, show a ready-to-run code block with known values (project ID, paths) filled in.
-- For browser operations, give the URL and the steps.
+- For browser operations, give the URL and walk through every screen until the step is finished: what to select, what to type, which button to press, and what to leave alone. The user should never have to stop at a screen and ask. Decide one value for each field instead of writing "optional" or "any name", and fill in the real names and IDs. For an email field, say which address to use.
+- Google changes its screens and labels. Give the English label when unsure of the Japanese one, and ask for a screenshot (without secrets) if a screen differs from the guide.
+- If the user asks for everything at once, show all remaining steps in one message.
 - Ask the user to run login and authentication commands themselves.
 - If 3 or 4 is unready, fix it first. Show what will be appended to `.gitignore` and edit only after approval.
 - If `.env.local` is already tracked by git, stop and tell the user, including that secrets may remain in history.
@@ -177,13 +179,43 @@ Replace `PROJECT_ID` with the ID from the previous step before showing these lin
 
 **Create an OAuth client (browser)**
 
-1. Configure the consent screen at https://console.cloud.google.com/auth/overview?project=PROJECT_ID
-2. Create a "Desktop app" client at https://console.cloud.google.com/auth/clients?project=PROJECT_ID
-3. Download the JSON and keep it outside the repository.
+For the app name and the client name, use the same site-based name as the project (`APP_NAME` below). The app name is shown on the login screen and in the user's list of connected apps, so it should be recognizable there. If the project already has another name, do not make the user recreate it.
 
-For the app name and the client name, propose the same site-based name as the project. The app name is shown on the login screen and in the user's list of connected apps, so it should be recognizable there. If the project already has another name, do not make the user recreate it.
+Show all three parts in one message, as numbered steps with the values filled in.
 
-While the publishing status is "Testing", the user must add themselves as a test user and authentication expires after 7 days. Explain this and let the user choose.
+A. Consent screen: https://console.cloud.google.com/auth/overview?project=PROJECT_ID
+
+1. Press "Get started" (開始). If the screen is already configured, keep it and go to B, checking only the test user below.
+2. App name: `APP_NAME`. User support email: the user's own address. Next.
+3. Audience: choose by this table. Next.
+
+   | Situation | Choose |
+   | --- | --- |
+   | "Personal" is shown, and the account creating this is the one that can view Search Console and GA4 | Personal. No test users and no 7-day expiry. Only this account can log in, and the type cannot be changed later |
+   | Otherwise | External (外部). Works with any Google account |
+
+   Do not choose Internal (内部): it is limited to a Google Workspace organization.
+4. Contact information: the user's own address. Next.
+5. Agree to the user data policy, Continue, then Create.
+6. External only: open "Audience" (対象) in the left menu, then Test users > Add users, enter the account that can view Search Console and GA4, and Save. Leave the publishing status as "Testing" and do not press "Publish app". The login expires after 7 days; logging in again is enough.
+
+Skip Branding extras (logo, domains) and Data Access (scopes). They matter for publishing an app, not for this use.
+
+B. Client: https://console.cloud.google.com/auth/clients?project=PROJECT_ID
+
+1. Press "Create client". Application type: "Desktop app" (デスクトップ アプリ). Name: `APP_NAME`.
+2. Leave any optional checkbox off, and press Create.
+3. Download the JSON from the dialog before closing it. The full secret is available only at this moment. If it was missed, create another client and delete the old one.
+
+C. Move the JSON out of the downloads folder (Terminal). It contains a secret, so keep it outside the repository and never paste its contents into the chat.
+
+```sh
+mkdir -p ~/.config/seo-audit
+mv -n ~/Downloads/client_secret_*.json ~/.config/seo-audit/APP_NAME.json
+chmod 600 ~/.config/seo-audit/APP_NAME.json
+```
+
+If several files match, `mv` stops with an error; have the user name the file just downloaded.
 
 **Log in with ADC**
 
@@ -192,9 +224,18 @@ This overwrites any existing ADC. If one exists, first confirm it is not used fo
 
 ```sh
 gcloud auth application-default login \
-  --client-id-file="/absolute/path/to/client.json" \
+  --client-id-file="$HOME/.config/seo-audit/APP_NAME.json" \
   --scopes="https://www.googleapis.com/auth/webmasters.readonly,https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/cloud-platform"
 ```
+
+Tell the user what happens in the browser that opens:
+
+1. Choose the account that can view Search Console and GA4 (for External, the one added as a test user).
+2. With External, a warning that Google has not verified the app is expected, because the user made it themselves. Continue only if the app name shown is `APP_NAME`.
+3. If permissions have checkboxes, tick all of them: Search Console, Analytics, and Google Cloud. Then allow.
+4. Return to the terminal when the browser says the login is complete.
+
+If access is blocked, the usual cause is a different account or a missing test user.
 
 **Add settings to `.env.local`**
 
@@ -205,6 +246,12 @@ SEO_GCP_PROJECT_ID=
 SEO_GSC_SITE_URL=
 SEO_GA4_PROPERTY_ID=
 ```
+
+Do not hand over blank lines. Show the block with the first two values filled in, so the user looks up only the last one:
+
+- `SEO_GCP_PROJECT_ID`: the project ID already received.
+- `SEO_GSC_SITE_URL`: run `sites.list` after login and pick the entry matching this site, copied exactly (`sc-domain:example.com` or `https://example.com/`). If several match, recommend the `sc-domain:` one, which covers all subdomains and protocols.
+- `SEO_GA4_PROPERTY_ID`: open https://analytics.google.com/ > Admin (管理) > select this site's property > Property settings (プロパティの設定), and copy the numeric property ID at the top. It is not the measurement ID that starts with `G-`.
 
 ## Phase 1: Confirm the scope
 
