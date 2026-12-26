@@ -61,7 +61,9 @@ OK means the user has nothing left to do for that item. If you are going to ask 
 1. Python covers both uses. Judge them together as one item, and show the versions found:
    - `python3 --version` is 3.9 or later (for the bundled script).
    - `gcloud version` runs, or a Python 3.11–3.15 is present to run it (check `python3` and `python3.11` through `python3.15`). A system Python 3.9 alone is therefore 「未対応」.
-2. `gcloud version` runs.
+2. `gcloud version` runs. If the command is not found, your shell may predate a PATH change: also try `zsh -ic 'gcloud version'`, then the full paths under `$(brew --prefix)/share/google-cloud-sdk/bin/` and `~/google-cloud-sdk/bin/`.
+   - Works in the user's shell but not yours: OK. Put that `bin` directory on `PATH` in the commands you run, since the bundled script looks up `gcloud` there.
+   - Works only by full path: just the PATH is missing. Guide only the PATH part below, not a reinstall, even if `brew` says the cask is not installed.
 3. `.env.local` is gitignored and not under git control:
    - `git check-ignore -v .env.local` matches.
    - `git ls-files --error-unmatch .env.local` fails (not tracked).
@@ -122,11 +124,19 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 
 The system Python 3.9 is too old for `gcloud`. Guide with commands to paste rather than a download page. Check what is available (`command -v brew mise`) and show only the one route that fits; do not make the user install a package manager for this.
 
-With Homebrew, one command installs both, because the cask depends on `python@3.14`:
+Put installing, PATH, and the version check in one block, so the user pastes once and does not have to interpret installer messages.
+
+With Homebrew, the cask also installs `python@3.14`. Replace `/opt/homebrew` with the output of `brew --prefix`, and `~/.zshrc` with the file for the user's shell:
 
 ```sh
 brew install --cask gcloud-cli
+grep -qs 'google-cloud-sdk/bin' ~/.zshrc || printf '\n%s\n' 'export PATH="/opt/homebrew/share/google-cloud-sdk/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+gcloud version
 ```
+
+Tell the user that this adds one line to `~/.zshrc`, and that seeing `Google Cloud SDK` and a version means it worked. The PATH line is there because the cask's last step can fail and remove the `gcloud` link while leaving a working `gcloud` in that directory. In that case, mention that Homebrew does not track it and that `gcloud components update` updates it.
+The cask's last step also sets up a virtual environment with Python modules chosen by Google (such as `cryptography`) from PyPI. That is part of `gcloud`, not an extra dependency of this skill.
 
 With mise but no Homebrew, install Python with the command below, then `gcloud` from the official archive. Tell the user that `-g` changes their default `python3` to 3.14.
 
