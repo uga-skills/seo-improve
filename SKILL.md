@@ -80,35 +80,49 @@ OK means the user has nothing left to do for that item. If you are going to ask 
 The user wants to know what to do now and how much is left, not how each check went. Do not show the seven checks as a table. Use this shape, with the steps that apply to this user:
 
 ```markdown
-**準備があと 6 つ必要です。まず Google Cloud CLI（`gcloud`）を入れてください。**
+**準備があと 5 つ必要です。まず Google Cloud CLI（`gcloud`）を入れてください。**
 
 1. **Google Cloud CLI と Python 3.14 を入れる ← 今ここ**
 2. Google Cloud のプロジェクトを用意する
-3. Google の API を 2 つ有効にする
-4. ログイン用の OAuth クライアントを作る
-5. Google にログインする
-6. `.env.local` に設定を 3 つ書く
+3. API を 2 つ有効にし、ログイン用の OAuth クライアントを作る
+4. Google にログインする
+5. `.env.local` に設定を 3 つ書く
 
 確認済み：`.env.local` と `.tmp/seo/` の gitignore
 
-### 1/6 Google Cloud CLI と Python 3.14 を入れる
+### 1/5 Google Cloud CLI と Python 3.14 を入れる
 
 Google へのログインに使います。今ある Python 3.9.6 では動かないため、Python 3.14 も一緒に入ります。
 
 (the command or actions for this step only)
 
 終わったら「できた」と送ってください。こちらで確認して次へ進みます。
+
+### ブラウザの画面で選ぶもの（先に進んで迷ったらここを見る）
+
+| 画面 | 選ぶ・入力するもの |
+| --- | --- |
+| プロジェクト名 | `example-seo` |
+| アプリ名、クライアント名 | `example-seo` |
+| サポートメール、連絡先 | 自分のメールアドレス |
+| 対象（内部／外部） | **「Personal」（個人用）があればそれ。なければ「外部」。「内部」は選ばない** |
+| テストユーザー（外部のみ） | Search Console と GA4 を見られる自分のアカウント |
+| 公開ステータス（外部のみ） | 「テスト」のまま |
+| ロゴ、ドメイン、スコープ | 設定しない |
+| クライアントの種類 | デスクトップ アプリ |
 ```
+
+- The choices table is required in the first message whenever the project or OAuth client step remains, even if the current step is an earlier one. Google Cloud can lead the user straight from one screen to the next, so they meet choices such as Internal/External before the guide for that step arrives. Fill in the real names. Personal lets only the account that creates it log in, so if that account cannot view Search Console and GA4, write 「外部」 instead.
 
 - List the user's remaining actions, not the checks. Leave out steps already done, and put anything that must be fixed first at the top.
 - Checks that cannot run yet (e.g. the APIs before login) are not separate tasks. Fold them into the step that unblocks them, or mention them in one line as 「あとで確認」. If it is unknown whether a step is needed, append 「（必要か、あとで確認）」 to it.
 - Put passed checks on one line, without evidence such as `.gitignore` line numbers.
 - Give one sentence on why the step is needed. Leave out alternatives, how you checked, and whether the docs matched, unless it changes what the user does. Always keep warnings about security, overwriting, or permissions.
-- After each step, verify it yourself where a command can, then send only 「2/6」-style progress and the next step. Keep the total fixed; if it changes, say why. Do not repeat the full list.
+- After each step, verify it yourself where a command can, then send only 「2/5」-style progress and the next step. Keep the total fixed; if it changes, say why. Do not repeat the full list.
 
 ### When something is not ready
 
-- Guide the user only through the unready items. One step per message; confirm completion before the next.
+- Guide the user only through the unready items. Detailed steps go one step per message; confirm completion before the next. The choices table above is the exception and comes first.
 - For things a command can do, show a ready-to-run code block with known values (project ID, paths) filled in.
 - For browser operations, give the URL and walk through every screen until the step is finished: what to select, what to type, which button to press, and what to leave alone. The user should never have to stop at a screen and ask. Decide one value for each field instead of writing "optional" or "any name", and fill in the real names and IDs. For an email field, say which address to use.
 - Google changes its screens and labels. Give the English label when unsure of the Japanese one, and ask for a screenshot (without secrets) if a screen differs from the guide.
@@ -181,7 +195,7 @@ Replace `PROJECT_ID` with the ID from the previous step before showing these lin
 
 For the app name and the client name, use the same site-based name as the project (`APP_NAME` below). The app name is shown on the login screen and in the user's list of connected apps, so it should be recognizable there. If the project already has another name, do not make the user recreate it.
 
-Show all three parts in one message, as numbered steps with the values filled in.
+Show the API links above and all three parts below in one message, as numbered steps with the values filled in. Do not stop for confirmation between them.
 
 A. Consent screen: https://console.cloud.google.com/auth/overview?project=PROJECT_ID
 
