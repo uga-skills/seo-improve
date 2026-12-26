@@ -80,17 +80,18 @@ OK means the user has nothing left to do for that item. If you are going to ask 
 The user wants to know what to do now and how much is left, not how each check went. Do not show the seven checks as a table. Use this shape, with the steps that apply to this user:
 
 ```markdown
-**準備があと 5 つ必要です。まず Google Cloud CLI（`gcloud`）を入れてください。**
+**準備があと 6 つ必要です。まず Google Cloud CLI（`gcloud`）を入れてください。**
 
 1. **Google Cloud CLI と Python 3.14 を入れる ← 今ここ**
-2. Google の API を 2 つ有効にする
-3. ログイン用の OAuth クライアントを作る
-4. Google にログインする
-5. `.env.local` に設定を 3 つ書く
+2. Google Cloud のプロジェクトを用意する
+3. Google の API を 2 つ有効にする
+4. ログイン用の OAuth クライアントを作る
+5. Google にログインする
+6. `.env.local` に設定を 3 つ書く
 
 確認済み：`.env.local` と `.tmp/seo/` の gitignore
 
-### 1/5 Google Cloud CLI と Python 3.14 を入れる
+### 1/6 Google Cloud CLI と Python 3.14 を入れる
 
 Google へのログインに使います。今ある Python 3.9.6 では動かないため、Python 3.14 も一緒に入ります。
 
@@ -103,7 +104,7 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 - Checks that cannot run yet (e.g. the APIs before login) are not separate tasks. Fold them into the step that unblocks them, or mention them in one line as 「あとで確認」. If it is unknown whether a step is needed, append 「（必要か、あとで確認）」 to it.
 - Put passed checks on one line, without evidence such as `.gitignore` line numbers.
 - Give one sentence on why the step is needed. Leave out alternatives, how you checked, and whether the docs matched, unless it changes what the user does. Always keep warnings about security, overwriting, or permissions.
-- After each step, verify it yourself where a command can, then send only 「2/5」-style progress and the next step. Keep the total fixed; if it changes, say why. Do not repeat the full list.
+- After each step, verify it yourself where a command can, then send only 「2/6」-style progress and the next step. Keep the total fixed; if it changes, say why. Do not repeat the full list.
 
 ### When something is not ready
 
@@ -155,17 +156,29 @@ CLOUDSDK_PYTHON="$(command -v python3.14)" ~/google-cloud-sdk/install.sh --insta
 
 Adjust the archive name and Python version to the machine. `--install-python false` prevents the installer from adding extra PyPI modules that this skill does not need.
 
+**Prepare a Google Cloud project (browser)**
+
+The user may never have opened Google Cloud. Say in one sentence that a project is a container for API settings, separate from the site and from the GA4 property. Skip this step if `SEO_GCP_PROJECT_ID` is already set.
+
+Do not just say "select a project". Recommend a new one for this audit, so existing projects stay untouched, and ask the user to send back the project ID:
+
+1. Open https://console.cloud.google.com/projectcreate with the Google account that can view the site in Search Console and GA4.
+2. Enter a name such as `seo-audit`. The project ID appears below the name; it may differ from the name and cannot be changed later. Leave the other fields as they are.
+3. Create it, then send the project ID here. It is not a secret.
+
+If the user prefers an existing project, they can find its ID at https://console.cloud.google.com/cloud-resource-manager.
+
 **Enable the APIs (browser)**
 
-Select the project and enable both. This avoids a separate `gcloud auth login`.
+Replace `PROJECT_ID` with the ID from the previous step before showing these links. They open with the project already selected, so the user never has to use the project picker. Have them confirm the project name at the top of the page, then press the enable button on both. Doing this in the browser avoids a separate `gcloud auth login`.
 
-- https://console.cloud.google.com/apis/library/searchconsole.googleapis.com
-- https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com
+- https://console.cloud.google.com/apis/library/searchconsole.googleapis.com?project=PROJECT_ID
+- https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com?project=PROJECT_ID
 
 **Create an OAuth client (browser)**
 
-1. Configure the consent screen at https://console.cloud.google.com/auth/overview
-2. Create a "Desktop app" client at https://console.cloud.google.com/auth/clients
+1. Configure the consent screen at https://console.cloud.google.com/auth/overview?project=PROJECT_ID
+2. Create a "Desktop app" client at https://console.cloud.google.com/auth/clients?project=PROJECT_ID
 3. Download the JSON and keep it outside the repository.
 
 While the publishing status is "Testing", the user must add themselves as a test user and authentication expires after 7 days. Explain this and let the user choose.
