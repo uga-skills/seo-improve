@@ -163,7 +163,7 @@ The user may never have opened Google Cloud. Say in one sentence that a project 
 Do not just say "select a project". Recommend a new one for this audit, so existing projects stay untouched, and ask the user to send back the project ID:
 
 1. Open https://console.cloud.google.com/projectcreate with the Google account that can view the site in Search Console and GA4.
-2. Enter a name such as `seo-audit`. The project ID appears below the name; it may differ from the name and cannot be changed later. Leave the other fields as they are.
+2. Enter a name made from this site, not from this skill: the site, product, or repository name plus `-seo` (e.g. `example-seo`). Months later the user must be able to tell which site it belongs to, and that it is not the site's hosting project. Look at the repository and propose one concrete name, 4–30 characters, using only letters, digits, hyphens, and spaces (no dots). The project ID appears below the name; it may differ from the name and cannot be changed later. Leave the other fields as they are.
 3. Create it, then send the project ID here. It is not a secret.
 
 If the user prefers an existing project, they can find its ID at https://console.cloud.google.com/cloud-resource-manager.
@@ -180,6 +180,8 @@ Replace `PROJECT_ID` with the ID from the previous step before showing these lin
 1. Configure the consent screen at https://console.cloud.google.com/auth/overview?project=PROJECT_ID
 2. Create a "Desktop app" client at https://console.cloud.google.com/auth/clients?project=PROJECT_ID
 3. Download the JSON and keep it outside the repository.
+
+For the app name and the client name, propose the same site-based name as the project. The app name is shown on the login screen and in the user's list of connected apps, so it should be recognizable there. If the project already has another name, do not make the user recreate it.
 
 While the publishing status is "Testing", the user must add themselves as a test user and authentication expires after 7 days. Explain this and let the user choose.
 
