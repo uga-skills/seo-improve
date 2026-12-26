@@ -38,6 +38,19 @@ git submodule add git@github.com:uga-skills/seo-improve.git .claude/skills/seo-i
 4. **報告** — 保存先の `reports/YYYY-MM-DD.md` に保存します。`--audit-only` ではここで終わります
 5. **実装** — 選んだ項目だけを実装し、結果を報告書に追記します。コミットやデプロイは、頼まれない限り行いません
 
+### 実行する頻度
+
+**1〜3 か月に 1 回**が目安です。
+
+| 状況 | 目安 |
+| --- | --- |
+| 改善を続けている間 | 前回の改善を公開してから 1 か月後 |
+| 落ち着いている、または更新が少ない | 3 か月に 1 回 |
+| 検索流入の急減、サイトのリニューアルや URL 変更の後 | 時期を待たずに `--audit-only` で確認 |
+
+変更が検索結果に反映されるまでには時間がかかり、Google も[数週間待ってから効果を判断する](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)よう案内しています。
+このスキルは直近 3 か月とその前の 3 か月を比べるため、毎週実行しても結果はほとんど変わりません。
+
 ### 依存パッケージ
 
 インストールが必要なものは次の 2 つだけです。Homebrew があれば、`brew install --cask gcloud-cli` で両方入ります。
