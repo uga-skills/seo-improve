@@ -1,5 +1,5 @@
 ---
-トークン使用量推定値: 3563
+トークン使用量推定値: 4250
 計測方法: "Anthropic Messages API count_tokens (claude-sonnet-5)"
 ---
 
@@ -31,9 +31,21 @@ git submodule add git@github.com:uga-skills/seo-audit.git .claude/skills/seo-aud
 3. **調査** — Search Console、GA4、ソースコード、公開ページ、検索結果
 4. **報告** — `.tmp/seo/reports/YYYY-MM-DD.md` に保存し、実装する項目を確認します
 
-### 必要なもの
+### 依存パッケージ
 
-- `gcloud`、Python 3.10 以上、`pipx`
+インストールが必要なものは次の 2 つだけです。どちらも開発元の公式サイトから入手します。
+
+| 名前 | 開発元 | 用途 | 入手元 |
+| --- | --- | --- | --- |
+| Google Cloud CLI（`gcloud`） | Google | Google へのログイン | [公式インストール手順](https://docs.cloud.google.com/sdk/docs/install-sdk) |
+| Python 3.11〜3.15 | Python Software Foundation | `gcloud` の実行 | [python.org](https://www.python.org/downloads/) |
+
+- macOS 標準の Python（Command Line Tools 付属の 3.9）は、同梱スクリプトの実行に使います。`gcloud` の動作要件は満たしません
+- 同梱の `scripts/google_api.py` は Python の標準ライブラリだけで動きます
+- pip、npm、Homebrew のパッケージ、MCP サーバー、第三者製の SEO ツールは使いません。スキルにも、上記以外を要求しないよう指示しています
+
+### 事前に用意するもの
+
 - 対象サイトの Search Console プロパティと GA4 プロパティの閲覧権限
 - Google Cloud のプロジェクトと、種類「デスクトップ アプリ」の OAuth クライアント
 - `.env.local` の `SEO_GCP_PROJECT_ID`、`SEO_GSC_SITE_URL`、`SEO_GA4_PROPERTY_ID`
@@ -41,5 +53,6 @@ git submodule add git@github.com:uga-skills/seo-audit.git .claude/skills/seo-aud
 ## 注意
 
 - 認証には ADC を使います。`gcloud auth application-default login` は既存の ADC を上書きします
+- `gcloud` の仕様により、ログイン時に Google Cloud 全般の権限（`cloud-platform`）も必要です。同梱スクリプトは、呼び出し先を読み取り用の API 4 種類に限定しています。不要になったら `gcloud auth application-default revoke` で認証情報を削除できます
 - Google 側の操作は読み取りだけです。サイトのソースコードは、報告後に項目を選ぶまで変更しません
 - `.env.local` と `.tmp/seo/` は gitignore してください（`.tmp/seo/` には検索データが保存されます）
