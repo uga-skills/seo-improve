@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Call the read-only Google APIs that seo-audit needs.
+"""Call the read-only Google APIs that seo-improve needs.
 
 Usage:
     google_api.py --project ID [--body FILE] [--out FILE] URL

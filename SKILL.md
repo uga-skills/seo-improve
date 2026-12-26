@@ -1,19 +1,27 @@
 ---
-name: seo-audit
-description: Search Console と GA4 の実データ、およびこのリポジトリのソースコードをもとに SEO を調査し、改善案を優先度つきで報告する
+name: seo-improve
+description: Search Console と GA4 の実データ、およびこのリポジトリのソースコードをもとに SEO を調査し、優先度つきの改善案から選ばれたものを実装する。--audit-only を付けると調査と報告だけを行う
+argument-hint: "[--audit-only]"
 disable-model-invocation: true
 ---
 
-# SEO audit
+# SEO improve
 
-Investigate this site's SEO from real data and source code, then report what should be improved.
+Investigate this site's SEO from real data and source code, report what should be improved, then implement the items the user picks.
+
+Arguments: `$ARGUMENTS`
+
+- No arguments: run Phases 0–4.
+- `--audit-only`: run Phases 0–3 and stop after the report. Do not change the site or offer to implement anything. Setup edits (`.gitignore`, `.env.local`) and files in the output directory are still allowed, because the investigation needs them.
+- Anything else: say it is not a known option and ask what was intended before starting.
+
 Work through the phases in order. Every run starts with the Phase 0 checks, even if an earlier run or conversation passed them. For an interview that is already done, just confirm it and move on.
 
 Talk to the user and write all reports in Japanese.
 
 ## Rules
 
-- Do not change the site's source code until the Phase 3 report is finished. Implement only after the user picks which items to do.
+- Do not change the site's source code until the Phase 3 report is finished and the user has picked which items to do. With `--audit-only`, never change it.
 - Keep Google-side operations read-only. Do not submit sitemaps, add properties, or change settings.
 - Never leave access tokens, client secrets, or the contents of credential files in output, logs, or files.
 - Do not read `.env.local` as a whole. Check only the variables listed below, by name.
@@ -30,7 +38,7 @@ The only software this skill may ask the user to install is these two. Homebrew,
 | Google Cloud CLI (`gcloud`) | Homebrew cask `gcloud-cli`, or the [official archive](https://docs.cloud.google.com/sdk/docs/install-sdk) |
 | Python 3.11–3.15, needed only to run `gcloud` | Homebrew (comes with the cask), mise, or [python.org](https://www.python.org/downloads/) |
 
-Do not add other software: no pip / npm packages, `npx` / `pipx` / `uvx`, MCP servers, or third-party SEO tools. The audit does not need them, and each one is more code that could reach the user's Google credentials. Write aggregation scripts with the Python standard library only. If something cannot be done this way, report it under 「わからなかった点」 instead of adding a dependency.
+Do not add other software: no pip / npm packages, `npx` / `pipx` / `uvx`, MCP servers, or third-party SEO tools. The work does not need them, and each one is more code that could reach the user's Google credentials. Write aggregation scripts with the Python standard library only. If something cannot be done this way, report it under 「わからなかった点」 instead of adding a dependency.
 
 Scripts run on the system `python3` (3.9 or later; on macOS it comes with Apple's Command Line Tools).
 
@@ -53,7 +61,7 @@ The script authenticates with ADC (Application Default Credentials), never print
 
 ## Phase 0: Check the setup
 
-Run the dependency checks (1 and 2) before anything else on every run, then the rest. Actually run the commands instead of relying on earlier results: Python and `gcloud` can be updated or removed between runs, and login can expire.
+Run the dependency checks (1 and 2) before anything else on every run, then settle the output directory (4), then the rest. Actually run the commands instead of relying on earlier results: Python and `gcloud` can be updated or removed between runs, and login can expire.
 
 Check the following, then report as described in "How to show the results". If everything is OK, say so in one line and go to Phase 1.
 OK means the user has nothing left to do for that item. If you are going to ask them to install or change something, the item it belongs to is not OK; an OK followed by an install request reads as a contradiction.
@@ -67,13 +75,24 @@ OK means the user has nothing left to do for that item. If you are going to ask 
 3. `.env.local` is gitignored and not under git control:
    - `git check-ignore -v .env.local` matches.
    - `git ls-files --error-unmatch .env.local` fails (not tracked).
-4. `.tmp/seo/` is gitignored (an entry such as `.tmp/` that covers it is enough).
+4. The output directory is decided and gitignored. See "Output directory" below.
 5. `.env.local` has these variables:
    - `SEO_GCP_PROJECT_ID`: Google Cloud project ID.
    - `SEO_GSC_SITE_URL`: e.g. `sc-domain:example.com` or `https://example.com/`.
    - `SEO_GA4_PROPERTY_ID`: numeric property ID (not the measurement ID starting with `G-`).
 6. The Search Console API `sites.list` succeeds and includes `SEO_GSC_SITE_URL`.
 7. `runReport` succeeds for `SEO_GA4_PROPERTY_ID`.
+
+### Output directory
+
+The interview notes, raw search data, and reports go here. Below, `OUTPUT_DIR` means this directory. It is saved as `SEO_OUTPUT_DIR` in `.env.local`, so the user is asked only once:
+
+1. If `SEO_OUTPUT_DIR` is set, use it and go to step 4.
+2. Otherwise ask where to save, before showing any other setup step. Use AskUserQuestion with these options; the user can also type another path. Say in the question that a directory inside the repository will be added to `.gitignore` if it is not ignored yet.
+   - `.tmp/seo` (recommended), or an existing directory that already holds this skill's `context.md`.
+   - A directory outside the repository, such as `~/.local/share/seo-improve/SITE_NAME`.
+3. Do not accept the repository root, or a directory that has files tracked by git (`git ls-files -- OUTPUT_DIR` prints something): ignoring it would hide the user's own files or have no effect. Explain and ask again. Then make sure `.env.local` passes check 3, and append `SEO_OUTPUT_DIR=...` to it without printing the rest of the file. Write paths outside the repository as absolute paths, since `~` is not expanded there.
+4. If the directory is inside a git repository, run `git check-ignore -q OUTPUT_DIR/context.md`. If it is not ignored, append an entry anchored to the repository root (e.g. `/.tmp/seo/`) to the root `.gitignore`, check again, and tell the user the line that was added. Choosing the directory is the approval, so do not ask again. The data includes search queries and traffic, which should not end up in a public repository.
 
 ### How to show the results
 
@@ -88,7 +107,7 @@ The user wants to know what to do now and how much is left, not how each check w
 4. Google にログインする
 5. `.env.local` に設定を 3 つ書く
 
-確認済み：`.env.local` と `.tmp/seo/` の gitignore
+確認済み：`.env.local` と保存先（`.tmp/seo`）の gitignore
 
 ### 1/5 Google Cloud CLI と Python 3.14 を入れる
 
@@ -153,7 +172,7 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 - Google changes its screens and labels. Give the English label when unsure of the Japanese one, and ask for a screenshot (without secrets) if a screen differs from the guide.
 - If the user asks for everything at once, show all remaining steps in one message.
 - Ask the user to run login and authentication commands themselves.
-- If 3 or 4 is unready, fix it first. Show what will be appended to `.gitignore` and edit only after approval.
+- If 3 is unready, fix it first. Show what will be appended to `.gitignore` and edit only after approval. Handle 4 as described in "Output directory".
 - If `.env.local` is already tracked by git, stop and tell the user, including that secrets may remain in history.
 - Before guiding, check the latest steps in the official docs. If they differ from the steps below, follow the official docs.
   - `gcloud`: https://docs.cloud.google.com/sdk/docs/install-sdk
@@ -201,7 +220,7 @@ Adjust the archive name and Python version to the machine. `--install-python fal
 
 The user may never have opened Google Cloud. Say in one sentence that a project is a container for API settings, separate from the site and from the GA4 property. Skip this step if `SEO_GCP_PROJECT_ID` is already set.
 
-Do not just say "select a project". Recommend a new one for this audit, so existing projects stay untouched, and ask the user to send back the project ID:
+Do not just say "select a project". Recommend a new one for this purpose, so existing projects stay untouched, and ask the user to send back the project ID:
 
 1. Open https://console.cloud.google.com/projectcreate with the Google account that can view the site in Search Console and GA4.
 2. Enter a name made from this site, not from this skill: the site, product, or repository name plus `-seo` (e.g. `example-seo`). Months later the user must be able to tell which site it belongs to, and that it is not the site's hosting project. Look at the repository and propose one concrete name, 4–30 characters, using only letters, digits, hyphens, and spaces (no dots). The project ID appears below the name; it may differ from the name and cannot be changed later. Leave the other fields as they are.
@@ -242,21 +261,22 @@ B. Client: https://console.cloud.google.com/auth/clients?project=PROJECT_ID
 C. Move the JSON out of the downloads folder (Terminal). It contains a secret, so keep it outside the repository and never paste its contents into the chat.
 
 ```sh
-mkdir -p ~/.config/seo-audit
-mv -n ~/Downloads/client_secret_*.json ~/.config/seo-audit/APP_NAME.json
-chmod 600 ~/.config/seo-audit/APP_NAME.json
+mkdir -p ~/.config/seo-improve
+mv -n ~/Downloads/client_secret_*.json ~/.config/seo-improve/APP_NAME.json
+chmod 600 ~/.config/seo-improve/APP_NAME.json
 ```
 
 If several files match, `mv` stops with an error; have the user name the file just downloaded.
+This skill used to be called `seo-audit`. If the JSON is already in `~/.config/seo-audit/`, use it from there instead of creating a new client.
 
 **Log in with ADC**
 
 This overwrites any existing ADC. If one exists, first confirm it is not used for something else.
-`gcloud` refuses to log in without `cloud-platform`. Tell the user that this scope covers all of their Google Cloud, and that `gcloud auth application-default revoke` removes the credentials when the audit is over.
+`gcloud` refuses to log in without `cloud-platform`. Tell the user that this scope covers all of their Google Cloud, and that `gcloud auth application-default revoke` removes the credentials when the work is over.
 
 ```sh
 gcloud auth application-default login \
-  --client-id-file="$HOME/.config/seo-audit/APP_NAME.json" \
+  --client-id-file="$HOME/.config/seo-improve/APP_NAME.json" \
   --scopes="https://www.googleapis.com/auth/webmasters.readonly,https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/cloud-platform"
 ```
 
@@ -287,8 +307,10 @@ Do not hand over blank lines. Show the block with the first two values filled in
 
 ## Phase 1: Confirm the scope
 
-If `.tmp/seo/context.md` exists, read it, show a summary, and ask only whether anything changed.
-Otherwise ask the questions below and save the answers to `.tmp/seo/context.md` with the date.
+Without `--audit-only`, if the latest report in `OUTPUT_DIR/reports/` has improvements not implemented yet, ask whether to implement from that report or investigate again. For the former, go to Phase 4.
+
+If `OUTPUT_DIR/context.md` exists, read it, show a summary, and ask only whether anything changed.
+Otherwise ask the questions below and save the answers to `OUTPUT_DIR/context.md` with the date.
 Look at the repository first and offer candidates for anything you can infer.
 
 1. Target: the whole site, or specific directories or pages?
@@ -300,7 +322,7 @@ Look at the repository first and offer candidates for anything you can infer.
 
 ## Phase 2: Plan and investigate
 
-Plan based on `.tmp/seo/context.md` and any previous `.tmp/seo/reports/`.
+Plan based on `OUTPUT_DIR/context.md` and any previous `OUTPUT_DIR/reports/`.
 Briefly state what will be examined, with which data, and why, then start without waiting for approval.
 
 Choose the viewpoints below that fit the goal. Omit weakly related ones and give a one-line reason.
@@ -335,7 +357,7 @@ Choose the viewpoints below that fit the goal. Omit weakly related ones and give
 
 ### Handling data
 
-- Save raw data to `.tmp/seo/data/YYYY-MM-DD/` and aggregate with scripts. Do not load everything into context.
+- Save raw data to `OUTPUT_DIR/data/YYYY-MM-DD/` and aggregate with scripts. Do not load everything into context.
 - Exclude the last few days of Search Console data, which are not final.
 - Anonymized queries mean per-query totals do not match overall totals. Get overall figures without specifying queries.
 - Write 「データ不足」 for anything with too few samples to judge.
@@ -344,7 +366,7 @@ Choose the viewpoints below that fit the goal. Omit weakly related ones and give
 ## Phase 3: Report
 
 Before reporting, check the main numbers against the raw data, and open the relevant files to confirm every source code finding.
-Save to `.tmp/seo/reports/YYYY-MM-DD.md` and show only the key points in chat.
+Save to `OUTPUT_DIR/reports/YYYY-MM-DD.md` and show only the key points in chat.
 
 Report structure:
 
@@ -367,4 +389,17 @@ Writing guidelines:
 - Do not propose anything that harms semantics or accessibility.
 - Write in plain language without exaggeration.
 
-Finally, ask the user which improvements to implement. If there is a previous report, also report the effect of the measures already taken.
+If there is a previous report, also report the effect of the measures already taken.
+
+With `--audit-only`, finish here. Say where the report was saved, and that running `/seo-improve` without the option can implement from it.
+Otherwise go to Phase 4.
+
+## Phase 4: Implement
+
+1. Ask which improvements to implement, recommending the ones in 「結論」. If the user picks none, finish.
+2. Reopen the target files before editing, since they may have changed after the report. If the problem is already gone, skip the item and say so.
+3. Implement only the picked items, following the repository's existing style. Respect what Phase 1 marked as not to be changed.
+4. Before changing URLs, redirects, robots, `noindex`, or canonical, show the affected URLs and confirm. A mistake there can remove pages from search results, and recovery takes time.
+5. Run the checks the repository already has (lint, type check, tests, build), and confirm in the generated HTML that the change appears.
+6. Add 「実施した改善」 to the report with the date, items, changed files, and check results. The next run uses it to measure the effect.
+7. Report what changed, what was skipped, and which numbers to look at and when. Do not commit, push, or deploy unless the user asks.

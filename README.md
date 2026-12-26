@@ -1,35 +1,42 @@
 ---
-トークン使用量推定値: 8723
+トークン使用量推定値: 10006
 計測方法: "Anthropic Messages API count_tokens (claude-sonnet-5)"
 ---
 
-# seo-audit
+# seo-improve
 
-Claude Code 用の SEO 調査スキルです。
-Search Console と GA4 の実データ、および対象サイトのリポジトリのソースコードをもとに調査し、改善案を優先度つきで報告します。
+Claude Code 用の SEO 改善スキルです。
+Search Console と GA4 の実データ、および対象サイトのリポジトリのソースコードをもとに調査し、優先度つきの改善案から選んだものを実装します。
+`--audit-only` を付けると、調査と報告だけを行い、サイトは変更しません。
 
 ## Install
 
 ### すべてのプロジェクトで利用する場合
 
 ```bash
-git clone git@github.com:uga-skills/seo-audit.git ~/.claude/skills/seo-audit
+git clone git@github.com:uga-skills/seo-improve.git ~/.claude/skills/seo-improve
 ```
 
 ### 特定のプロジェクトでサブモジュールとして使う場合
 
 ```bash
-git submodule add git@github.com:uga-skills/seo-audit.git .claude/skills/seo-audit
+git submodule add git@github.com:uga-skills/seo-improve.git .claude/skills/seo-improve
 ```
 
 ## 使い方
 
-調査したいサイトのリポジトリで `/seo-audit` を実行します（自動では発火しません）。
+改善したいサイトのリポジトリで実行します（自動では発火しません）。
 
-1. **準備の確認** — 実行のたびに、最初に Python と `gcloud` などの環境を確認します。未対応の項目があれば、1 ステップずつ案内します
-2. **調査対象の確認** — 回答は `.tmp/seo/context.md` に保存します
+| コマンド | 動作 |
+| --- | --- |
+| `/seo-improve` | 調査と報告のあと、選んだ改善案を実装する |
+| `/seo-improve --audit-only` | 調査と報告だけを行う |
+
+1. **準備の確認** — 実行のたびに、最初に Python と `gcloud` などの環境を確認します。未対応の項目があれば、1 ステップずつ案内します。初回は調査データの保存先も確認します
+2. **調査対象の確認** — 回答は保存先の `context.md` に保存します
 3. **調査** — Search Console、GA4、ソースコード、公開ページ、検索結果
-4. **報告** — `.tmp/seo/reports/YYYY-MM-DD.md` に保存し、実装する項目を確認します
+4. **報告** — 保存先の `reports/YYYY-MM-DD.md` に保存します。`--audit-only` ではここで終わります
+5. **実装** — 選んだ項目だけを実装し、結果を報告書に追記します。コミットやデプロイは、頼まれない限り行いません
 
 ### 依存パッケージ
 
@@ -48,11 +55,11 @@ git submodule add git@github.com:uga-skills/seo-audit.git .claude/skills/seo-aud
 
 - 対象サイトの Search Console プロパティと GA4 プロパティの閲覧権限
 - Google Cloud のプロジェクトと、種類「デスクトップ アプリ」の OAuth クライアント
-- `.env.local` の `SEO_GCP_PROJECT_ID`、`SEO_GSC_SITE_URL`、`SEO_GA4_PROPERTY_ID`
+- `.env.local` の `SEO_GCP_PROJECT_ID`、`SEO_GSC_SITE_URL`、`SEO_GA4_PROPERTY_ID`（保存先の `SEO_OUTPUT_DIR` は、スキルが初回に書き込みます）
 
 ## 注意
 
 - 認証には ADC を使います。`gcloud auth application-default login` は既存の ADC を上書きします
 - `gcloud` の仕様により、ログイン時に Google Cloud 全般の権限（`cloud-platform`）も必要です。同梱スクリプトは、呼び出し先を読み取り用の API 4 種類に限定しています。不要になったら `gcloud auth application-default revoke` で認証情報を削除できます
 - Google 側の操作は読み取りだけです。サイトのソースコードは、報告後に項目を選ぶまで変更しません
-- `.env.local` と `.tmp/seo/` は gitignore してください（`.tmp/seo/` には検索データが保存されます）
+- `.env.local` は gitignore してください。保存先には検索データが入るため、リポジトリ内で gitignore されていなければ、スキルが `.gitignore` に追加します
