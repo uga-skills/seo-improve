@@ -100,21 +100,43 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 
 ### ブラウザの画面で選ぶもの（先に進んで迷ったらここを見る）
 
-| 順番 | 場所 | 項目 | 選ぶ・入力するもの |
-| --- | --- | --- | --- |
-| 1 | プロジェクトの作成 | プロジェクト名 | `example-seo` |
-| 2 | OAuth の「開始」から進む設定画面 | アプリ名 | `example-seo` |
-| 2 | 同上 | サポートメール、連絡先 | 自分のメールアドレス |
-| 2 | 同上 | 対象（内部／外部） | **外部** |
-| 3 | 左メニュー「対象」 | テストユーザー | Search Console と GA4 を見られる自分のアカウント |
-| 3 | 同上 | 公開ステータス | 「テスト」のまま |
-| 4 | 左メニュー「クライアント」 | 種類 | デスクトップ アプリ |
-| 4 | 同上 | 名前 | `example-seo` |
+**画面 1：プロジェクトの作成**
 
-2 が終わると「OAuth の概要」に移り、入力欄がなくなります。これは正常です。左メニューから 3 と 4 に進んでください。ロゴ、ドメイン、スコープの設定は不要です。
+| 項目 | 選ぶ・入力するもの |
+| --- | --- |
+| プロジェクト名 | `example-seo` |
+
+**画面 2：OAuth の設定（「開始」を押すと出る）**
+
+| 項目 | 選ぶ・入力するもの |
+| --- | --- |
+| アプリ名 | `example-seo` |
+| ユーザーサポートメール | 自分のメールアドレス |
+| 対象 | **外部** |
+| 連絡先情報 | 自分のメールアドレス |
+
+「作成」を押すと「OAuth の概要」に移り、入力欄がなくなります。これは正常です。続きは左メニューから開きます。
+
+**画面 3：左メニュー「対象」を開く**
+
+| 項目 | 選ぶ・入力するもの |
+| --- | --- |
+| 公開ステータス | 「テスト」のまま。「アプリを公開」は押さない |
+| テストユーザー →「ユーザーを追加」 | Search Console と GA4 を見るときに使う Google アカウントのメールアドレス（`〇〇@gmail.com` など）。入力して「保存」 |
+
+**画面 4：左メニュー「クライアント」を開く →「クライアントを作成」**
+
+| 項目 | 選ぶ・入力するもの |
+| --- | --- |
+| アプリケーションの種類 | デスクトップ アプリ |
+| 名前 | `example-seo` |
+
+「作成」を押したら、ダイアログを閉じる前に JSON をダウンロードしてください。中身はチャットに貼らないでください。
+
+ロゴ、ドメイン、スコープの設定は不要です。
 ```
 
-- The choices table is required in the first message whenever the project or OAuth client step remains, even if the current step is an earlier one. Google Cloud can lead the user straight from one screen to the next, so they meet choices such as Internal/External before the guide for that step arrives. Fill in the real names.
+- The choices tables are required in the first message whenever the project or OAuth client step remains, even if the current step is an earlier one. Google Cloud can lead the user straight from one screen to the next, so they meet choices such as Internal/External before the guide for that step arrives. Fill in the real names. Keep one table per screen, with how to open that screen in its heading; in a single merged table, users miss that they have to move to another page.
 - List the user's remaining actions, not the checks. Leave out steps already done, and put anything that must be fixed first at the top.
 - Checks that cannot run yet (e.g. the APIs before login) are not separate tasks. Fold them into the step that unblocks them, or mention them in one line as 「あとで確認」. If it is unknown whether a step is needed, append 「（必要か、あとで確認）」 to it.
 - Put passed checks on one line, without evidence such as `.gitignore` line numbers.
@@ -123,7 +145,7 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 
 ### When something is not ready
 
-- Guide the user only through the unready items. Detailed steps go one step per message; confirm completion before the next. The choices table above is the exception and comes first.
+- Guide the user only through the unready items. Detailed steps go one step per message; confirm completion before the next. The choices tables above are the exception and come first.
 - For things a command can do, show a ready-to-run code block with known values (project ID, paths) filled in.
 - For browser operations, give the URL and walk through every screen until the step is finished: what to select, what to type, which button to press, and what to leave alone. The user should never have to stop at a screen and ask. Decide one value for each field instead of writing "optional" or "any name", and fill in the real names and IDs. For an email field, say which address to use.
 - Google changes its screens and labels. Give the English label when unsure of the Japanese one, and ask for a screenshot (without secrets) if a screen differs from the guide.
@@ -205,7 +227,7 @@ A. Consent screen: https://console.cloud.google.com/auth/overview?project=PROJEC
 3. Audience (対象): External (外部). Next. It works with any Google account; Internal (内部) is only for Google Workspace organizations and cannot be selected otherwise.
 4. Contact information: the user's own address. Next.
 5. Agree to the user data policy, Continue, then Create. The page then changes to "OAuth overview" (OAuth の概要), which has no more fields and says no OAuth client is configured yet. Tell the user this is expected and that the rest is in the left menu.
-6. Open "Audience" (対象) in the left menu, then Test users > Add users, enter the account that can view Search Console and GA4, and Save. Leave the publishing status as "Testing" and do not press "Publish app". The login expires after 7 days; logging in again is enough.
+6. Open "Audience" (対象) in the left menu, then Test users > Add users (ユーザーを追加). The input field has no label, so tell the user to type the email address of the Google account that can view Search Console and GA4, then Save. Leave the publishing status as "Testing" and do not press "Publish app". The login expires after 7 days; logging in again is enough.
 
 Skip Branding extras (logo, domains) and Data Access (scopes). They matter for publishing an app, not for this use.
 
