@@ -100,16 +100,18 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 
 ### ブラウザの画面で選ぶもの（先に進んで迷ったらここを見る）
 
-| 画面 | 選ぶ・入力するもの |
-| --- | --- |
-| プロジェクト名 | `example-seo` |
-| アプリ名、クライアント名 | `example-seo` |
-| サポートメール、連絡先 | 自分のメールアドレス |
-| 対象（内部／外部） | **外部** |
-| テストユーザー | Search Console と GA4 を見られる自分のアカウント |
-| 公開ステータス | 「テスト」のまま |
-| ロゴ、ドメイン、スコープ | 設定しない |
-| クライアントの種類 | デスクトップ アプリ |
+| 順番 | 場所 | 項目 | 選ぶ・入力するもの |
+| --- | --- | --- | --- |
+| 1 | プロジェクトの作成 | プロジェクト名 | `example-seo` |
+| 2 | OAuth の「開始」から進む設定画面 | アプリ名 | `example-seo` |
+| 2 | 同上 | サポートメール、連絡先 | 自分のメールアドレス |
+| 2 | 同上 | 対象（内部／外部） | **外部** |
+| 3 | 左メニュー「対象」 | テストユーザー | Search Console と GA4 を見られる自分のアカウント |
+| 3 | 同上 | 公開ステータス | 「テスト」のまま |
+| 4 | 左メニュー「クライアント」 | 種類 | デスクトップ アプリ |
+| 4 | 同上 | 名前 | `example-seo` |
+
+2 が終わると「OAuth の概要」に移り、入力欄がなくなります。これは正常です。左メニューから 3 と 4 に進んでください。ロゴ、ドメイン、スコープの設定は不要です。
 ```
 
 - The choices table is required in the first message whenever the project or OAuth client step remains, even if the current step is an earlier one. Google Cloud can lead the user straight from one screen to the next, so they meet choices such as Internal/External before the guide for that step arrives. Fill in the real names.
@@ -202,7 +204,7 @@ A. Consent screen: https://console.cloud.google.com/auth/overview?project=PROJEC
 2. App name: `APP_NAME`. User support email: the user's own address. Next.
 3. Audience (対象): External (外部). Next. It works with any Google account; Internal (内部) is only for Google Workspace organizations and cannot be selected otherwise.
 4. Contact information: the user's own address. Next.
-5. Agree to the user data policy, Continue, then Create.
+5. Agree to the user data policy, Continue, then Create. The page then changes to "OAuth overview" (OAuth の概要), which has no more fields and says no OAuth client is configured yet. Tell the user this is expected and that the rest is in the left menu.
 6. Open "Audience" (対象) in the left menu, then Test users > Add users, enter the account that can view Search Console and GA4, and Save. Leave the publishing status as "Testing" and do not press "Publish app". The login expires after 7 days; logging in again is enough.
 
 Skip Branding extras (logo, domains) and Data Access (scopes). They matter for publishing an app, not for this use.
