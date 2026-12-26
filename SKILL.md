@@ -55,8 +55,8 @@ The script authenticates with ADC (Application Default Credentials), never print
 
 Run the dependency checks (1 and 2) before anything else on every run, then the rest. Actually run the commands instead of relying on earlier results: Python and `gcloud` can be updated or removed between runs, and login can expire.
 
-Check the following and show the results as an 「OK / 未対応」 list. If everything is OK, go to Phase 1.
-OK means the user has nothing left to do for that item. If you are going to ask them to install or change something, mark the item it belongs to 「未対応」 and say what is missing; an OK followed by an install request reads as a contradiction.
+Check the following, then report as described in "How to show the results". If everything is OK, say so in one line and go to Phase 1.
+OK means the user has nothing left to do for that item. If you are going to ask them to install or change something, the item it belongs to is not OK; an OK followed by an install request reads as a contradiction.
 
 1. Python covers both uses. Judge them together as one item, and show the versions found:
    - `python3 --version` is 3.9 or later (for the bundled script).
@@ -72,6 +72,37 @@ OK means the user has nothing left to do for that item. If you are going to ask 
    - `SEO_GA4_PROPERTY_ID`: numeric property ID (not the measurement ID starting with `G-`).
 6. The Search Console API `sites.list` succeeds and includes `SEO_GSC_SITE_URL`.
 7. `runReport` succeeds for `SEO_GA4_PROPERTY_ID`.
+
+### How to show the results
+
+The user wants to know what to do now and how much is left, not how each check went. Do not show the seven checks as a table. Use this shape, with the steps that apply to this user:
+
+```markdown
+**準備があと 6 つ必要です。まず Python 3.14 を入れてください。**
+
+1. **Python 3.14 を入れる ← 今ここ**
+2. Google Cloud CLI（`gcloud`）を入れる
+3. Google の API を 2 つ有効にする
+4. ログイン用の OAuth クライアントを作る
+5. Google にログインする
+6. `.env.local` に設定を 3 つ書く
+
+確認済み：`.env.local` と `.tmp/seo/` の gitignore
+
+### 1/6 Python 3.14 を入れる
+
+今ある Python は 3.9.6 で、`gcloud` を動かすには 3.11 以上が必要です。
+
+(the actions for this step only)
+
+終わったら「できた」と送ってください。こちらで確認して次へ進みます。
+```
+
+- List the user's remaining actions, not the checks. Leave out steps already done, and put anything that must be fixed first at the top.
+- Checks that cannot run yet (e.g. the APIs before login) are not separate tasks. Fold them into the step that unblocks them, or mention them in one line as 「あとで確認」. If it is unknown whether a step is needed, append 「（必要か、あとで確認）」 to it.
+- Put passed checks on one line, without evidence such as `.gitignore` line numbers.
+- Give one sentence on why the step is needed. Leave out alternatives, how you checked, and whether the docs matched, unless it changes what the user does. Always keep warnings about security, overwriting, or permissions.
+- After each step, verify it yourself where a command can, then send only 「2/6」-style progress and the next step. Keep the total fixed; if it changes, say why. Do not repeat the full list.
 
 ### When something is not ready
 
