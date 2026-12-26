@@ -54,8 +54,11 @@ The script authenticates with ADC (Application Default Credentials), never print
 ## Phase 0: Check the setup
 
 Check the following and show the results as an 「OK / 未対応」 list. If everything is OK, go to Phase 1.
+OK means the user has nothing left to do for that item. If you are going to ask them to install or change something, mark the item it belongs to 「未対応」 and say what is missing; an OK followed by an install request reads as a contradiction.
 
-1. `python3 --version` is 3.9 or later.
+1. Python covers both uses. Judge them together as one item, and show the versions found:
+   - `python3 --version` is 3.9 or later (for the bundled script).
+   - `gcloud version` runs, or a Python 3.11–3.15 is present to run it (check `python3` and `python3.11` through `python3.15`). A system Python 3.9 alone is therefore 「未対応」.
 2. `gcloud version` runs.
 3. `.env.local` is gitignored and not under git control:
    - `git check-ignore -v .env.local` matches.
