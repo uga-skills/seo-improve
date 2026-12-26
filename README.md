@@ -1,5 +1,5 @@
 ---
-トークン使用量推定値: 4430
+トークン使用量推定値: 4520
 計測方法: "Anthropic Messages API count_tokens (claude-sonnet-5)"
 ---
 
@@ -26,7 +26,7 @@ git submodule add git@github.com:uga-skills/seo-audit.git .claude/skills/seo-aud
 
 調査したいサイトのリポジトリで `/seo-audit` を実行します（自動では発火しません）。
 
-1. **準備の確認** — 未対応の項目があれば、1 ステップずつ案内します
+1. **準備の確認** — 実行のたびに、最初に Python と `gcloud` などの環境を確認します。未対応の項目があれば、1 ステップずつ案内します
 2. **調査対象の確認** — 回答は `.tmp/seo/context.md` に保存します
 3. **調査** — Search Console、GA4、ソースコード、公開ページ、検索結果
 4. **報告** — `.tmp/seo/reports/YYYY-MM-DD.md` に保存し、実装する項目を確認します

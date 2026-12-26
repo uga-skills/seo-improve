@@ -7,7 +7,7 @@ disable-model-invocation: true
 # SEO audit
 
 Investigate this site's SEO from real data and source code, then report what should be improved.
-Work through the phases in order, starting at Phase 0. For a phase whose setup or interview is already done, just verify it and move on.
+Work through the phases in order. Every run starts with the Phase 0 checks, even if an earlier run or conversation passed them. For an interview that is already done, just confirm it and move on.
 
 Talk to the user and write all reports in Japanese.
 
@@ -52,6 +52,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/google_api.py" --project "PROJECT_ID" [--bo
 The script authenticates with ADC (Application Default Credentials), never prints the token, and rejects every other endpoint. Do not bypass it with `curl` or by printing a token: `gcloud` requires the broad `cloud-platform` scope, so this script is what keeps access read-only. Do not issue service account keys.
 
 ## Phase 0: Check the setup
+
+Run the dependency checks (1 and 2) before anything else on every run, then the rest. Actually run the commands instead of relying on earlier results: Python and `gcloud` can be updated or removed between runs, and login can expire.
 
 Check the following and show the results as an 「OK / 未対応」 list. If everything is OK, go to Phase 1.
 OK means the user has nothing left to do for that item. If you are going to ask them to install or change something, mark the item it belongs to 「未対応」 and say what is missing; an OK followed by an install request reads as a contradiction.
