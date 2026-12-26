@@ -45,7 +45,7 @@ Check the following and show the results as an 「OK / 未対応」 list. If eve
 3. `.env.local` is gitignored and not under git control:
    - `git check-ignore -v .env.local` matches.
    - `git ls-files --error-unmatch .env.local` fails (not tracked).
-4. `.seo/` is gitignored.
+4. `.tmp/seo/` is gitignored (an entry such as `.tmp/` that covers it is enough).
 5. `.env.local` has these variables:
    - `SEO_GCP_PROJECT_ID`: Google Cloud project ID.
    - `SEO_GSC_SITE_URL`: e.g. `sc-domain:example.com` or `https://example.com/`.
@@ -122,8 +122,8 @@ SEO_GA4_PROPERTY_ID=
 
 ## Phase 1: Confirm the scope
 
-If `.seo/context.md` exists, read it, show a summary, and ask only whether anything changed.
-Otherwise ask the questions below and save the answers to `.seo/context.md` with the date.
+If `.tmp/seo/context.md` exists, read it, show a summary, and ask only whether anything changed.
+Otherwise ask the questions below and save the answers to `.tmp/seo/context.md` with the date.
 Look at the repository first and offer candidates for anything you can infer.
 
 1. Target: the whole site, or specific directories or pages?
@@ -135,7 +135,7 @@ Look at the repository first and offer candidates for anything you can infer.
 
 ## Phase 2: Plan and investigate
 
-Plan based on `.seo/context.md` and any previous `.seo/reports/`.
+Plan based on `.tmp/seo/context.md` and any previous `.tmp/seo/reports/`.
 Briefly state what will be examined, with which data, and why, then start without waiting for approval.
 
 Choose the viewpoints below that fit the goal. Omit weakly related ones and give a one-line reason.
@@ -170,7 +170,7 @@ Choose the viewpoints below that fit the goal. Omit weakly related ones and give
 
 ### Handling data
 
-- Save raw data to `.seo/data/YYYY-MM-DD/` and aggregate with scripts. Do not load everything into context.
+- Save raw data to `.tmp/seo/data/YYYY-MM-DD/` and aggregate with scripts. Do not load everything into context.
 - Exclude the last few days of Search Console data, which are not final.
 - Anonymized queries mean per-query totals do not match overall totals. Get overall figures without specifying queries.
 - Write 「データ不足」 for anything with too few samples to judge.
@@ -179,7 +179,7 @@ Choose the viewpoints below that fit the goal. Omit weakly related ones and give
 ## Phase 3: Report
 
 Before reporting, check the main numbers against the raw data, and open the relevant files to confirm every source code finding.
-Save to `.seo/reports/YYYY-MM-DD.md` and show only the key points in chat.
+Save to `.tmp/seo/reports/YYYY-MM-DD.md` and show only the key points in chat.
 
 Report structure:
 
