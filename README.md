@@ -1,5 +1,5 @@
 ---
-トークン使用量推定値: 5142
+トークン使用量推定値: 5366
 計測方法: "Anthropic Messages API count_tokens (claude-sonnet-5)"
 ---
 
@@ -33,16 +33,16 @@ git submodule add git@github.com:uga-skills/seo-audit.git .claude/skills/seo-aud
 
 ### 依存パッケージ
 
-インストールが必要なものは次の 2 つだけです。どちらも開発元の公式サイトから入手します。
+インストールが必要なものは次の 2 つだけです。Homebrew があれば、`brew install --cask gcloud-cli` で両方入ります。
 
 | 名前 | 開発元 | 用途 | 入手元 |
 | --- | --- | --- | --- |
-| Google Cloud CLI（`gcloud`） | Google | Google へのログイン | [公式インストール手順](https://docs.cloud.google.com/sdk/docs/install-sdk) |
-| Python 3.11〜3.15 | Python Software Foundation | `gcloud` の実行 | [python.org](https://www.python.org/downloads/) |
+| Google Cloud CLI（`gcloud`） | Google | Google へのログイン | Homebrew、または[公式インストール手順](https://docs.cloud.google.com/sdk/docs/install-sdk) |
+| Python 3.11〜3.15 | Python Software Foundation | `gcloud` の実行 | Homebrew、mise、または [python.org](https://www.python.org/downloads/) |
 
 - macOS 標準の Python（Command Line Tools 付属の 3.9）は、同梱スクリプトの実行に使います。`gcloud` の動作要件は満たしません
 - 同梱の `scripts/google_api.py` は Python の標準ライブラリだけで動きます
-- pip、npm、Homebrew のパッケージ、MCP サーバー、第三者製の SEO ツールは使いません。スキルにも、上記以外を要求しないよう指示しています
+- 上記以外の Homebrew パッケージ、pip や npm のパッケージ、MCP サーバー、第三者製の SEO ツールは使いません。スキルにも、上記以外を要求しないよう指示しています
 
 ### 事前に用意するもの
 

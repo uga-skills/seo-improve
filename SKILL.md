@@ -23,14 +23,14 @@ Talk to the user and write all reports in Japanese.
 
 ## Dependencies
 
-The only things this skill may ask the user to install are these two, and only from these official sources:
+The only software this skill may ask the user to install is these two. Homebrew, mise, and the official installers are all fine as the way to install them:
 
-| Software | Publisher | Official source |
-| --- | --- | --- |
-| Google Cloud CLI (`gcloud`) | Google | https://docs.cloud.google.com/sdk/docs/install-sdk |
-| Python 3.11–3.15, needed only to run `gcloud` | Python Software Foundation | https://www.python.org/downloads/ |
+| Software | Install with |
+| --- | --- |
+| Google Cloud CLI (`gcloud`) | Homebrew cask `gcloud-cli`, or the [official archive](https://docs.cloud.google.com/sdk/docs/install-sdk) |
+| Python 3.11–3.15, needed only to run `gcloud` | Homebrew (comes with the cask), mise, or [python.org](https://www.python.org/downloads/) |
 
-Do not install, run, or suggest anything else: no pip / npm / Homebrew packages, `npx` / `pipx` / `uvx`, MCP servers, or third-party SEO tools. Each one adds a supplier that could reach the user's Google credentials, and nothing here needs them. Write aggregation scripts with the Python standard library only. If something cannot be done this way, report it under 「わからなかった点」 instead of adding a dependency.
+Do not add other software: no pip / npm packages, `npx` / `pipx` / `uvx`, MCP servers, or third-party SEO tools. The audit does not need them, and each one is more code that could reach the user's Google credentials. Write aggregation scripts with the Python standard library only. If something cannot be done this way, report it under 「わからなかった点」 instead of adding a dependency.
 
 Scripts run on the system `python3` (3.9 or later; on macOS it comes with Apple's Command Line Tools).
 
@@ -78,22 +78,21 @@ OK means the user has nothing left to do for that item. If you are going to ask 
 The user wants to know what to do now and how much is left, not how each check went. Do not show the seven checks as a table. Use this shape, with the steps that apply to this user:
 
 ```markdown
-**準備があと 6 つ必要です。まず Python 3.14 を入れてください。**
+**準備があと 5 つ必要です。まず Google Cloud CLI（`gcloud`）を入れてください。**
 
-1. **Python 3.14 を入れる ← 今ここ**
-2. Google Cloud CLI（`gcloud`）を入れる
-3. Google の API を 2 つ有効にする
-4. ログイン用の OAuth クライアントを作る
-5. Google にログインする
-6. `.env.local` に設定を 3 つ書く
+1. **Google Cloud CLI と Python 3.14 を入れる ← 今ここ**
+2. Google の API を 2 つ有効にする
+3. ログイン用の OAuth クライアントを作る
+4. Google にログインする
+5. `.env.local` に設定を 3 つ書く
 
 確認済み：`.env.local` と `.tmp/seo/` の gitignore
 
-### 1/6 Python 3.14 を入れる
+### 1/5 Google Cloud CLI と Python 3.14 を入れる
 
-今ある Python は 3.9.6 で、`gcloud` を動かすには 3.11 以上が必要です。
+Google へのログインに使います。今ある Python 3.9.6 では動かないため、Python 3.14 も一緒に入ります。
 
-(the actions for this step only)
+(the command or actions for this step only)
 
 終わったら「できた」と送ってください。こちらで確認して次へ進みます。
 ```
@@ -102,7 +101,7 @@ The user wants to know what to do now and how much is left, not how each check w
 - Checks that cannot run yet (e.g. the APIs before login) are not separate tasks. Fold them into the step that unblocks them, or mention them in one line as 「あとで確認」. If it is unknown whether a step is needed, append 「（必要か、あとで確認）」 to it.
 - Put passed checks on one line, without evidence such as `.gitignore` line numbers.
 - Give one sentence on why the step is needed. Leave out alternatives, how you checked, and whether the docs matched, unless it changes what the user does. Always keep warnings about security, overwriting, or permissions.
-- After each step, verify it yourself where a command can, then send only 「2/6」-style progress and the next step. Keep the total fixed; if it changes, say why. Do not repeat the full list.
+- After each step, verify it yourself where a command can, then send only 「2/5」-style progress and the next step. Keep the total fixed; if it changes, say why. Do not repeat the full list.
 
 ### When something is not ready
 
@@ -119,10 +118,25 @@ The user wants to know what to do now and how much is left, not how each check w
 
 ### Setup steps
 
-**Install `gcloud` (macOS)**
+**Install `gcloud` and Python (macOS)**
 
-The system Python 3.9 is too old for `gcloud`. If no Python 3.11–3.15 is present, have the user install 3.14 from python.org first; `gcloud` finds it on its own afterwards, while 3.15 would need `CLOUDSDK_PYTHON` set permanently.
-Download the archive from the official page and compare its SHA-256 with the value shown there (`shasum -a 256 FILE`). Continue only if they match.
+The system Python 3.9 is too old for `gcloud`. Guide with commands to paste rather than a download page. Check what is available (`command -v brew mise`) and show only the one route that fits; do not make the user install a package manager for this.
+
+With Homebrew, one command installs both, because the cask depends on `python@3.14`:
+
+```sh
+brew install --cask gcloud-cli
+```
+
+With mise but no Homebrew, install Python with the command below, then `gcloud` from the official archive. Tell the user that `-g` changes their default `python3` to 3.14.
+
+```sh
+mise use -g python@3.14
+```
+
+With neither, have the user install Python 3.14 from python.org, then use the archive. Prefer 3.14: `gcloud` finds it on its own, while 3.15 would need `CLOUDSDK_PYTHON` set permanently.
+
+For the archive, download it from the official page and compare its SHA-256 with the value shown there (`shasum -a 256 FILE`). Continue only if they match.
 
 ```sh
 tar -xzf ~/Downloads/google-cloud-cli-darwin-arm.tar.gz -C ~
