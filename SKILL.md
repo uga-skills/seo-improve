@@ -105,6 +105,7 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 | 項目 | 選ぶ・入力するもの |
 | --- | --- |
 | プロジェクト名 | `example-seo` |
+| プロジェクト ID（名前の下に表示） | 変更せずに控え、作成後にチャットへ送る |
 
 **画面 2：OAuth の設定（「開始」を押すと出る）**
 
@@ -130,6 +131,7 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 | --- | --- |
 | アプリケーションの種類 | デスクトップ アプリ |
 | 名前 | `example-seo` |
+| このクライアントを AI 搭載エージェントに使用する | オフのまま |
 
 「作成」を押したら、ダイアログを閉じる前に JSON をダウンロードしてください。中身はチャットに貼らないでください。
 
@@ -234,7 +236,7 @@ Skip Branding extras (logo, domains) and Data Access (scopes). They matter for p
 B. Client: https://console.cloud.google.com/auth/clients?project=PROJECT_ID
 
 1. Press "Create client". Application type: "Desktop app" (デスクトップ アプリ). Name: `APP_NAME`.
-2. Leave any optional checkbox off, and press Create.
+2. Leave "Use this client for an AI-powered agent" (このクライアントを AI 搭載エージェントに使用する) off, and press Create. The screen notes that settings can take 5 minutes to a few hours to take effect. Continue without waiting; if login fails right after setup although the settings are correct, wait and retry before changing anything.
 3. Download the JSON from the dialog before closing it. The full secret is available only at this moment. If it was missed, create another client and delete the old one.
 
 C. Move the JSON out of the downloads folder (Terminal). It contains a secret, so keep it outside the repository and never paste its contents into the chat.
