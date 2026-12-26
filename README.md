@@ -1,5 +1,5 @@
 ---
-トークン使用量推定値: 8264
+トークン使用量推定値: 8069
 計測方法: "Anthropic Messages API count_tokens (claude-sonnet-5)"
 ---
 

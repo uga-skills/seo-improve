@@ -105,15 +105,14 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 | プロジェクト名 | `example-seo` |
 | アプリ名、クライアント名 | `example-seo` |
 | サポートメール、連絡先 | 自分のメールアドレス |
-| 対象（内部／外部） | **「Personal」（個人用）があればそれ。なければ「外部」。「内部」は選ばない** |
-| テストユーザー（外部のみ） | Search Console と GA4 を見られる自分のアカウント |
-| 公開ステータス（外部のみ） | 「テスト」のまま |
+| 対象（内部／外部） | **外部** |
+| テストユーザー | Search Console と GA4 を見られる自分のアカウント |
+| 公開ステータス | 「テスト」のまま |
 | ロゴ、ドメイン、スコープ | 設定しない |
 | クライアントの種類 | デスクトップ アプリ |
 ```
 
-- The choices table is required in the first message whenever the project or OAuth client step remains, even if the current step is an earlier one. Google Cloud can lead the user straight from one screen to the next, so they meet choices such as Internal/External before the guide for that step arrives. Fill in the real names. Personal lets only the account that creates it log in, so if that account cannot view Search Console and GA4, write 「外部」 instead.
-
+- The choices table is required in the first message whenever the project or OAuth client step remains, even if the current step is an earlier one. Google Cloud can lead the user straight from one screen to the next, so they meet choices such as Internal/External before the guide for that step arrives. Fill in the real names.
 - List the user's remaining actions, not the checks. Leave out steps already done, and put anything that must be fixed first at the top.
 - Checks that cannot run yet (e.g. the APIs before login) are not separate tasks. Fold them into the step that unblocks them, or mention them in one line as 「あとで確認」. If it is unknown whether a step is needed, append 「（必要か、あとで確認）」 to it.
 - Put passed checks on one line, without evidence such as `.gitignore` line numbers.
@@ -201,17 +200,10 @@ A. Consent screen: https://console.cloud.google.com/auth/overview?project=PROJEC
 
 1. Press "Get started" (開始). If the screen is already configured, keep it and go to B, checking only the test user below.
 2. App name: `APP_NAME`. User support email: the user's own address. Next.
-3. Audience: choose by this table. Next.
-
-   | Situation | Choose |
-   | --- | --- |
-   | "Personal" is shown, and the account creating this is the one that can view Search Console and GA4 | Personal. No test users and no 7-day expiry. Only this account can log in, and the type cannot be changed later |
-   | Otherwise | External (外部). Works with any Google account |
-
-   Do not choose Internal (内部): it is limited to a Google Workspace organization.
+3. Audience (対象): External (外部). Next. It works with any Google account; Internal (内部) is only for Google Workspace organizations and cannot be selected otherwise.
 4. Contact information: the user's own address. Next.
 5. Agree to the user data policy, Continue, then Create.
-6. External only: open "Audience" (対象) in the left menu, then Test users > Add users, enter the account that can view Search Console and GA4, and Save. Leave the publishing status as "Testing" and do not press "Publish app". The login expires after 7 days; logging in again is enough.
+6. Open "Audience" (対象) in the left menu, then Test users > Add users, enter the account that can view Search Console and GA4, and Save. Leave the publishing status as "Testing" and do not press "Publish app". The login expires after 7 days; logging in again is enough.
 
 Skip Branding extras (logo, domains) and Data Access (scopes). They matter for publishing an app, not for this use.
 
@@ -244,8 +236,8 @@ gcloud auth application-default login \
 
 Tell the user what happens in the browser that opens:
 
-1. Choose the account that can view Search Console and GA4 (for External, the one added as a test user).
-2. With External, a warning that Google has not verified the app is expected, because the user made it themselves. Continue only if the app name shown is `APP_NAME`.
+1. Choose the account that can view Search Console and GA4 (the one added as a test user).
+2. A warning that Google has not verified the app is expected, because the user made it themselves. Continue only if the app name shown is `APP_NAME`.
 3. If permissions have checkboxes, tick all of them: Search Console, Analytics, and Google Cloud. Then allow.
 4. Return to the terminal when the browser says the login is complete.
 
