@@ -1,5 +1,5 @@
 ---
-トークン使用量推定値: 10006
+トークン使用量推定値: 11852
 計測方法: "Anthropic Messages API count_tokens (claude-sonnet-5)"
 ---
 
@@ -66,9 +66,11 @@ git submodule add git@github.com:uga-skills/seo-improve.git .claude/skills/seo-i
 
 ### 事前に用意するもの
 
-- 対象サイトの Search Console プロパティと GA4 プロパティの閲覧権限
-- Google Cloud のプロジェクトと、種類「デスクトップ アプリ」の OAuth クライアント
-- `.env.local` の `SEO_GCP_PROJECT_ID`、`SEO_GSC_SITE_URL`、`SEO_GA4_PROPERTY_ID`（保存先の `SEO_OUTPUT_DIR` は、スキルが初回に書き込みます）
+- 対象サイトの Search Console（「フル」を推奨）と GA4（「閲覧者」以上）の権限。付与は他の人の返事待ちになることがあるため、最初に確認します。片方だけでも調査できます
+- Google Cloud のプロジェクト
+- 種類「デスクトップ アプリ」の OAuth クライアント。有効なログイン（ADC）がすでにあれば不要です
+
+`.env.local` の設定（`SEO_GCP_PROJECT_ID`、`SEO_GSC_SITE_URL`、`SEO_GA4_PROPERTY_ID`、`SEO_OUTPUT_DIR`）は、スキルが確認しながら書き込みます。
 
 ## 注意
 

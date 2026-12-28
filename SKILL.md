@@ -61,7 +61,7 @@ The script authenticates with ADC (Application Default Credentials), never print
 
 ## Phase 0: Check the setup
 
-Run the dependency checks (1 and 2) before anything else on every run, then settle the output directory (4), then the rest. Actually run the commands instead of relying on earlier results: Python and `gcloud` can be updated or removed between runs, and login can expire.
+Run the dependency checks (1 and 2) before anything else on every run, then settle the output directory (4) and "Data access" below, then the rest. Actually run the commands instead of relying on earlier results: Python and `gcloud` can be updated or removed between runs, and login can expire.
 
 Check the following, then report as described in "How to show the results". If everything is OK, say so in one line and go to Phase 1.
 OK means the user has nothing left to do for that item. If you are going to ask them to install or change something, the item it belongs to is not OK; an OK followed by an install request reads as a contradiction.
@@ -78,10 +78,11 @@ OK means the user has nothing left to do for that item. If you are going to ask 
 4. The output directory is decided and gitignored. See "Output directory" below.
 5. `.env.local` has these variables:
    - `SEO_GCP_PROJECT_ID`: Google Cloud project ID.
-   - `SEO_GSC_SITE_URL`: e.g. `sc-domain:example.com` or `https://example.com/`.
+   - `SEO_GSC_SITE_URL`: e.g. `sc-domain:example.com` or `https://example.com/`. Comma-separated if the site needs several properties.
    - `SEO_GA4_PROPERTY_ID`: numeric property ID (not the measurement ID starting with `G-`).
-6. The Search Console API `sites.list` succeeds and includes `SEO_GSC_SITE_URL`.
-7. `runReport` succeeds for `SEO_GA4_PROPERTY_ID`.
+6. An ADC login exists and is valid: `gcloud auth application-default print-access-token >/dev/null` succeeds. Always discard the output, which is the token.
+7. The Search Console API `sites.list` succeeds and includes every value of `SEO_GSC_SITE_URL`, with a `permissionLevel` other than `siteUnverifiedUser`.
+8. `runReport` succeeds for `SEO_GA4_PROPERTY_ID`, and its `hostName` dimension shows this site. A readable property can still belong to another site.
 
 ### Output directory
 
@@ -94,22 +95,53 @@ The interview notes, raw search data, and reports go here. Below, `OUTPUT_DIR` m
 3. Do not accept the repository root, or a directory that has files tracked by git (`git ls-files -- OUTPUT_DIR` prints something): ignoring it would hide the user's own files or have no effect. Explain and ask again. Then make sure `.env.local` passes check 3, and append `SEO_OUTPUT_DIR=...` to it without printing the rest of the file. Write paths outside the repository as absolute paths, since `~` is not expanded there.
 4. If the directory is inside a git repository, run `git check-ignore -q OUTPUT_DIR/context.md`. If it is not ignored, append an entry anchored to the repository root (e.g. `/.tmp/seo/`) to the root `.gitignore`, check again, and tell the user the line that was added. Choosing the directory is the approval, so do not ask again. The data includes search queries and traffic, which should not end up in a public repository.
 
+### Data access
+
+Access is granted by other people and can take days, so find out before guiding any installation or Google Cloud step. Skip whatever checks 7 and 8 already confirm.
+
+1. Look for known values first: the repository's docs and source, and its GitHub issues including closed ones (`gh issue list --state all --search "..."`, only if `gh` is already available). They may hold the GA4 property ID, property names, and who granted access before. Treat these as candidates until the API confirms them.
+2. For what remains, ask the user to look at the screen, using AskUserQuestion (in the same call as the output directory question, if that is needed too). Ask what can be answered by looking, such as 「左上のプロパティ一覧に example.com はありますか？」, not which account has access. Use the real site or property name, and include the URL:
+   - Search Console: the property list at the top left of https://search.google.com/search-console
+   - GA4: the property list at https://analytics.google.com/
+3. If the site is not listed, have them switch to their other Google accounts and look again. Use the account that lists it in every later step.
+
+**When access is missing** (not on the screen, or `sites.list` succeeds without the site)
+
+If the user saw the site on the screen but the API does not return it, the login belongs to another account; log in with the right one. Otherwise:
+
+- Search Console: look for a `google-site-verification` tag or a `google*.html` verification file in the repository. If there is one, tell the user that someone has probably registered the site already (「推測」). Finding none proves nothing, since DNS verification leaves no trace there. Then offer:
+  - (a) Ask an existing owner to add the user with 「フル」 permission (recommended). 「制限付き」 limits URL Inspection.
+  - (b) Register the site themselves. The user does this in the browser. Verification may need a DNS record or a deploy, and a new property may have little data at first.
+  - (c) Start without Search Console.
+- GA4: ask an administrator (管理者) of the property for the 「閲覧者」 role, or start without GA4.
+
+For a request, draft the message: the property, the role, that it is for viewing only, and where to add it (Search Console: 設定 > ユーザーと権限 > ユーザーを追加; GA4: 管理 > プロパティのアクセス管理). Leave a blank for the user's email address, and point it out if the destination is public. Post or send it only after the user approves the text and the destination. Meanwhile, continue the setup steps that do not depend on the reply.
+
+**Going on with one source**: allowed when the user chooses it. Record the missing source in `OUTPUT_DIR/context.md`, leave its checks and variable out of the remaining steps, and check it again on the next run. With neither source, there is no real data to investigate, so wait for access.
+
 ### How to show the results
 
-The user wants to know what to do now and how much is left, not how each check went. Do not show the seven checks as a table. Use this shape, with the steps that apply to this user:
+The user wants to know what to do now and how much is left, not how each check went. Do not show the checks as a table. Use this shape, with the steps that apply to this user:
 
 ```markdown
-**準備があと 5 つ必要です。まず Google Cloud CLI（`gcloud`）を入れてください。**
+**準備があと 4 つ必要です。まず Google Cloud CLI（`gcloud`）を入れてください。**
 
 1. **Google Cloud CLI と Python 3.14 を入れる ← 今ここ**
 2. Google Cloud のプロジェクトを用意する
 3. API を 2 つ有効にし、ログイン用の OAuth クライアントを作る
 4. Google にログインする
-5. `.env.local` に設定を 3 つ書く
 
-確認済み：`.env.local` と保存先（`.tmp/seo`）の gitignore
+確認済み：Search Console と GA4 の一覧に `example.com` があること、`.env.local` と保存先（`.tmp/seo`）の gitignore
 
-### 1/5 Google Cloud CLI と Python 3.14 を入れる
+次の 3 つは別のものです。どれか 1 つが済んでいても、残りは必要です。
+
+| もの | 役割 |
+| --- | --- |
+| Google Cloud のプロジェクト | API を使うための入れ物。対象サイトの登録は不要 |
+| Google ログイン | どのアカウントとしてデータを読むか |
+| Search Console と GA4 の権限 | どのサイトのデータが見えるか。2 つは別々に管理される |
+
+### 1/4 Google Cloud CLI と Python 3.14 を入れる
 
 Google へのログインに使います。今ある Python 3.9.6 では動かないため、Python 3.14 も一緒に入ります。
 
@@ -157,12 +189,13 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 ロゴ、ドメイン、スコープの設定は不要です。
 ```
 
-- The choices tables are required in the first message whenever the project or OAuth client step remains, even if the current step is an earlier one. Google Cloud can lead the user straight from one screen to the next, so they meet choices such as Internal/External before the guide for that step arrives. Fill in the real names. Keep one table per screen, with how to open that screen in its heading; in a single merged table, users miss that they have to move to another page.
+- The table of the three things is required in the first message whenever a Google-side step or access is missing.
+- The choices tables are also required there for every screen that remains, even if the current step is an earlier one. With a valid login, only screen 1 remains. Google Cloud can lead the user straight from one screen to the next, so they meet choices such as Internal/External before the guide for that step arrives. Fill in the real names. Keep one table per screen, with how to open that screen in its heading; in a single merged table, users miss that they have to move to another page.
 - List the user's remaining actions, not the checks. Leave out steps already done, and put anything that must be fixed first at the top.
 - Checks that cannot run yet (e.g. the APIs before login) are not separate tasks. Fold them into the step that unblocks them, or mention them in one line as 「あとで確認」. If it is unknown whether a step is needed, append 「（必要か、あとで確認）」 to it.
 - Put passed checks on one line, without evidence such as `.gitignore` line numbers.
 - Give one sentence on why the step is needed. Leave out alternatives, how you checked, and whether the docs matched, unless it changes what the user does. Always keep warnings about security, overwriting, or permissions.
-- After each step, verify it yourself where a command can, then send only 「2/5」-style progress and the next step. Keep the total fixed; if it changes, say why. Do not repeat the full list.
+- After each step, verify it yourself where a command can, then send only 「2/4」-style progress and the next step. Keep the total fixed; if it changes, say why. Do not repeat the full list.
 
 ### When something is not ready
 
@@ -172,7 +205,7 @@ Google へのログインに使います。今ある Python 3.9.6 では動か�
 - Google changes its screens and labels. Give the English label when unsure of the Japanese one, and ask for a screenshot (without secrets) if a screen differs from the guide.
 - If the user asks for everything at once, show all remaining steps in one message.
 - Ask the user to run login and authentication commands themselves.
-- If 3 is unready, fix it first. Show what will be appended to `.gitignore` and edit only after approval. Handle 4 as described in "Output directory".
+- If 3 is unready, fix it first. Show what will be appended to `.gitignore` and edit only after approval.
 - If `.env.local` is already tracked by git, stop and tell the user, including that secrets may remain in history.
 - Before guiding, check the latest steps in the official docs. If they differ from the steps below, follow the official docs.
   - `gcloud`: https://docs.cloud.google.com/sdk/docs/install-sdk
@@ -218,13 +251,15 @@ Adjust the archive name and Python version to the machine. `--install-python fal
 
 **Prepare a Google Cloud project (browser)**
 
-The user may never have opened Google Cloud. Say in one sentence that a project is a container for API settings, separate from the site and from the GA4 property. Skip this step if `SEO_GCP_PROJECT_ID` is already set.
+Skip this step if `SEO_GCP_PROJECT_ID` is already set.
 
 Do not just say "select a project". Recommend a new one for this purpose, so existing projects stay untouched, and ask the user to send back the project ID:
 
-1. Open https://console.cloud.google.com/projectcreate with the Google account that can view the site in Search Console and GA4.
+1. Open https://console.cloud.google.com/projectcreate with the Google account that can view the site in Search Console and GA4. When reusing an existing login, it must be the account of that login.
 2. Enter a name made from this site, not from this skill: the site, product, or repository name plus `-seo` (e.g. `example-seo`). Months later the user must be able to tell which site it belongs to, and that it is not the site's hosting project. Look at the repository and propose one concrete name, 4–30 characters, using only letters, digits, hyphens, and spaces (no dots). The project ID appears below the name; it may differ from the name and cannot be changed later. Leave the other fields as they are.
-3. Create it, then send the project ID here. It is not a secret.
+3. Create it, then send the project ID here.
+
+For a client's or employer's site, add briefly: the project can be created with 「組織なし」 and handed to another account later through IAM, but Search Console and GA4 access does not move with it.
 
 If the user prefers an existing project, they can find its ID at https://console.cloud.google.com/cloud-resource-manager.
 
@@ -237,7 +272,9 @@ Replace `PROJECT_ID` with the ID from the previous step before showing these lin
 
 **Create an OAuth client (browser)**
 
-For the app name and the client name, use the same site-based name as the project (`APP_NAME` below). The app name is shown on the login screen and in the user's list of connected apps, so it should be recognizable there. If the project already has another name, do not make the user recreate it.
+Skip this step and the login if check 6 passes. The login may come from another project's OAuth client; it works as long as its account can use this project. If the login has expired but a client JSON is already in `~/.config/seo-improve/` (or `~/.config/seo-audit/`, this skill's old name), skip only this step and log in again with that file. Check file names only, not contents.
+
+For the app name and the client name, use the same site-based name as the project (`APP_NAME` below). The app name is shown on the login screen and in the user's list of connected apps, so it should be recognizable there. Keep an existing project's name even if it differs.
 
 Show the API links above and all three parts below in one message, as numbered steps with the values filled in. Do not stop for confirmation between them.
 
@@ -267,7 +304,6 @@ chmod 600 ~/.config/seo-improve/APP_NAME.json
 ```
 
 If several files match, `mv` stops with an error; have the user name the file just downloaded.
-This skill used to be called `seo-audit`. If the JSON is already in `~/.config/seo-audit/`, use it from there instead of creating a new client.
 
 **Log in with ADC**
 
@@ -289,25 +325,26 @@ Tell the user what happens in the browser that opens:
 
 If access is blocked, the usual cause is a different account or a missing test user.
 
+**When an API call fails**
+
+| Error | What to do |
+| --- | --- |
+| 403 `USER_PROJECT_DENIED` | Can appear right after creating a project and has gone away once the APIs were enabled (cause unconfirmed). Do not assume a wrong account or ask about it; enable the APIs and retry. Only if it remains, check that the login's account is the one that created the project, or has the Service Usage Consumer role on it. |
+| 403 `SERVICE_DISABLED` | Enable the API named in the message. If just enabled, wait a few minutes and retry. |
+| 403 `ACCESS_TOKEN_SCOPE_INSUFFICIENT` | The existing login lacks the read scopes. Log in again with the command above, creating the OAuth client first if there is no client JSON. |
+
 **Add settings to `.env.local`**
 
-None of these are secrets, but they need not be public, so do not prefix them with `NEXT_PUBLIC_`.
+Append the values yourself without printing the rest of the file, then tell the user which lines were added. Ask before replacing an existing value. None of these are secrets, but they need not be public, so do not prefix them with `NEXT_PUBLIC_`.
 
-```sh
-SEO_GCP_PROJECT_ID=
-SEO_GSC_SITE_URL=
-SEO_GA4_PROPERTY_ID=
-```
-
-Do not hand over blank lines. Show the block with the first two values filled in, so the user looks up only the last one:
-
-- `SEO_GCP_PROJECT_ID`: the project ID already received.
-- `SEO_GSC_SITE_URL`: run `sites.list` after login and pick the entry matching this site, copied exactly (`sc-domain:example.com` or `https://example.com/`). If several match, recommend the `sc-domain:` one, which covers all subdomains and protocols.
-- `SEO_GA4_PROPERTY_ID`: open https://analytics.google.com/ > Admin (管理) > select this site's property > Property settings (プロパティの設定), and copy the numeric property ID at the top. It is not the measurement ID that starts with `G-`.
+- `SEO_GCP_PROJECT_ID`: write it as soon as the user sends it.
+- `SEO_GSC_SITE_URL`: copy the matching entry from `sites.list` exactly. Prefer `sc-domain:`, which covers all subdomains and protocols. Without it, list the hosts the site uses (`www`, subdomains) and write every matching property, separated by commas. Tell the user which hosts have no property and are therefore not covered.
+- `SEO_GA4_PROPERTY_ID`: write it only after check 8 passes for the candidate from "Data access". If there is no candidate, have the user open https://analytics.google.com/ > Admin (管理) > this site's property > Property settings (プロパティの設定) and send the numeric property ID at the top. If the report has no rows, ask the user to confirm the property.
 
 ## Phase 1: Confirm the scope
 
 Without `--audit-only`, if the latest report in `OUTPUT_DIR/reports/` has improvements not implemented yet, ask whether to implement from that report or investigate again. For the former, go to Phase 4.
+If the latest report lists unavailable data that can now be read, offer to investigate only that part, then update that report and the confidence of the affected improvements.
 
 If `OUTPUT_DIR/context.md` exists, read it, show a summary, and ask only whether anything changed.
 Otherwise ask the questions below and save the answers to `OUTPUT_DIR/context.md` with the date.
@@ -329,6 +366,7 @@ Choose the viewpoints below that fit the goal. Omit weakly related ones and give
 
 ### Search data (Search Console)
 
+- With several properties, query each one. Do not add up properties that overlap, and weight average position by impressions.
 - Compare the last 3 months with the 3 months before. If seasonality is suspected and data exists, also compare year over year.
 - Pages with many impressions but lower CTR than other pages at a similar position.
 - Queries with average position 8–20 that have impressions.
@@ -339,6 +377,7 @@ Choose the viewpoints below that fit the goal. Omit weakly related ones and give
 
 ### Behavior data (GA4)
 
+- Before using any number, find out which pages are measured. Check the tag on each page type in the source and live HTML (`G-`, `GTM-`, or the discontinued `UA-`), and compare with the `hostName` and `pagePath` values GA4 returns. What a `GTM-` container sends is not visible in the source, so rely on the returned data there. Treat unmeasured pages as 「計測なし」, never as having no traffic.
 - Engagement per organic search landing page.
 - Events matching the Phase 1 goal.
 
@@ -368,10 +407,12 @@ Choose the viewpoints below that fit the goal. Omit weakly related ones and give
 Before reporting, check the main numbers against the raw data, and open the relevant files to confirm every source code finding.
 Save to `OUTPUT_DIR/reports/YYYY-MM-DD.md` and show only the key points in chat.
 
+If a data source or host was not available, say so at the very top, before 「結論」, and lower the confidence of the improvements that depend on it.
+
 Report structure:
 
 1. **結論**: what to do first (up to 3 items).
-2. **現状**: main metrics and the difference from the previous period.
+2. **現状**: main metrics and the difference from the previous period, and which pages GA4 measures.
 3. **改善案**: in priority order. For each:
    - Target (URL and file path)
    - Problem and evidence (numbers or the relevant code)
